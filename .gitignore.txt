@@ -1,7 +1,0 @@
-bin/
-obj/
-*.ispac
-*.dtproj.user
-*.suo
-.vs/
-*.bak
