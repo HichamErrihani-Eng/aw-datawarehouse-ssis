@@ -37,3 +37,11 @@ Build a Star Schema Data Warehouse from the `AdventureWorks2025` OLTP database w
 
 ## Tech Stack
 SQL Server 2025 Express · SSIS · Visual Studio 2026 · T-SQL
+## Trade-offs & Decisions
+| Decision | Why | Alternative rejected |
+|---|---|---|
+| SSIS over dbt/Airflow | On-premises SQL Server context, consistent with enterprise legacy stacks | dbt (cloud-native, not adapted to 100% on-prem) |
+| Full load on dimensions | Small dimensions (504, 19k, 10) → simple and safe | Incremental (unnecessary complexity for these volumes) |
+| SQL joins in Source OLE DB | Avoids memory-heavy Lookup transformations | SSIS Lookup (slower, more maintenance) |
+| No SCD Type 2 | Demo focused on pipeline; SCD Type 2 already mastered at DRS | SCD Type 2 (can be added later) |
+| DELETE before load (idempotence) | Makes the package safe to rerun without PK errors | TRUNCATE (permission issues on some environments) |
