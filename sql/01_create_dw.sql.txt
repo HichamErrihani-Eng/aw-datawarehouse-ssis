@@ -1,0 +1,73 @@
+-- ============================================================
+-- AW_ETL — Data Warehouse creation script
+-- Source: AdventureWorks2025 (OLTP)
+-- Target: DW_AdventureWorks (Star Schema)
+-- ============================================================
+
+CREATE DATABASE DW_AdventureWorks;
+GO
+
+USE DW_AdventureWorks;
+GO
+
+-- Schemas
+CREATE SCHEMA staging;
+GO
+
+CREATE SCHEMA dw;
+GO
+
+-- ============================================================
+-- DIMENSIONS
+-- ============================================================
+
+CREATE TABLE dw.DimDate (
+    DateKey     INT PRIMARY KEY,
+    FullDate    DATE,
+    DayNumber   INT,
+    MonthNumber INT,
+    YearNumber  INT
+);
+
+CREATE TABLE dw.DimProduct (
+    ProductKey          INT IDENTITY(1,1) PRIMARY KEY,
+    ProductAlternateKey NVARCHAR(50),
+    ProductName         NVARCHAR(100),
+    StandardCost        MONEY,
+    ListPrice           MONEY
+);
+
+CREATE TABLE dw.DimCustomer (
+    CustomerKey          INT IDENTITY(1,1) PRIMARY KEY,
+    CustomerAlternateKey NVARCHAR(50),
+    FirstName            NVARCHAR(50),
+    LastName             NVARCHAR(50)
+);
+
+CREATE TABLE dw.DimSalesTerritory (
+    SalesTerritoryKey    INT IDENTITY(1,1) PRIMARY KEY,
+    SalesTerritoryRegion NVARCHAR(50),
+    SalesTerritoryCountry NVARCHAR(50)
+);
+
+-- ============================================================
+-- FACT TABLE
+-- ============================================================
+
+CREATE TABLE dw.FactInternetSales (
+    SalesOrderID       INT,
+    SalesOrderDetailID INT,
+    DateKey            INT,
+    ProductKey         INT,
+    CustomerKey        INT,
+    SalesTerritoryKey  INT,
+    OrderQuantity      INT,
+    UnitPrice          MONEY,
+    TotalDue           MONEY,
+    CONSTRAINT PK_FactInternetSales PRIMARY KEY (SalesOrderID, SalesOrderDetailID),
+    CONSTRAINT FK_Fact_Date      FOREIGN KEY (DateKey)           REFERENCES dw.DimDate(DateKey),
+    CONSTRAINT FK_Fact_Product   FOREIGN KEY (ProductKey)        REFERENCES dw.DimProduct(ProductKey),
+    CONSTRAINT FK_Fact_Customer  FOREIGN KEY (CustomerKey)       REFERENCES dw.DimCustomer(CustomerKey),
+    CONSTRAINT FK_Fact_Territory FOREIGN KEY (SalesTerritoryKey) REFERENCES dw.DimSalesTerritory(SalesTerritoryKey)
+);
+GO

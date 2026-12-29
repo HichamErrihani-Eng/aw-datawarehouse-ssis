@@ -1,0 +1,24 @@
+-- ============================================================
+-- Populate DimDate for the AdventureWorks2025 online orders range
+-- (Min OrderDate = 2022-05-30, Max OrderDate = 2025-06-29)
+-- ============================================================
+
+USE DW_AdventureWorks;
+GO
+
+DECLARE @Date    DATE = '2022-01-01';
+DECLARE @EndDate DATE = '2025-12-31';
+
+WHILE @Date <= @EndDate
+BEGIN
+    INSERT INTO dw.DimDate (DateKey, FullDate, DayNumber, MonthNumber, YearNumber)
+    VALUES (
+        CONVERT(INT, CONVERT(VARCHAR(8), @Date, 112)),
+        @Date,
+        DAY(@Date),
+        MONTH(@Date),
+        YEAR(@Date)
+    );
+    SET @Date = DATEADD(DAY, 1, @Date);
+END
+GO
